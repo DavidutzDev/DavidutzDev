@@ -154,6 +154,23 @@ impl Layout {
 pub struct Icon {
     pub view_box: String,
     pub d: String,
+    /// Drawn as a 2-unit outline instead of a filled shape.
+    pub stroke: bool,
+}
+
+impl Icon {
+    /// The icon as a nested <svg> of the given size, in one colour.
+    pub fn put(&self, b: &mut String, x: f64, y: f64, size: f64, col: &str) {
+        let paint = if self.stroke {
+            format!(r#"fill="none" stroke="{col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round""#)
+        } else {
+            format!(r#"fill="{col}""#)
+        };
+        let _ = std::fmt::Write::write_fmt(
+            b,
+            format_args!(r#"<svg x="{x:.1}" y="{y:.1}" width="{size}" height="{size}" viewBox="{}"><path d="{}" {paint}/></svg>"#, self.view_box, self.d),
+        );
+    }
 }
 
 pub struct Ctx {
@@ -214,6 +231,11 @@ impl Ctx {
         let bytes = fs::read(self.img_dir.join(file)).unwrap_or_else(|e| panic!("{file}: {e}"));
         format!("data:image/png;base64,{}", base64(&bytes))
     }
+
+    /// An icon from gen/img/stack, by file name without .svg.
+    pub fn stack_icon(&self, slug: &str) -> Icon {
+        icon(&self.img_dir.join("stack").join(format!("{slug}.svg")))
+    }
 }
 
 fn calendar(path: &Path) -> Calendar {
@@ -235,7 +257,7 @@ fn icon(path: &Path) -> Icon {
         let start = src.find(&format!(" {name}=\"")).unwrap_or_else(|| panic!("{name} missing in {}", path.display())) + name.len() + 3;
         src[start..].split('"').next().unwrap().to_string()
     };
-    Icon { view_box: attr("viewBox"), d: attr("d") }
+    Icon { view_box: attr("viewBox"), d: attr("d"), stroke: src.contains(" stroke=\"currentColor\"") }
 }
 
 pub fn base64(data: &[u8]) -> String {

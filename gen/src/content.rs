@@ -91,6 +91,45 @@ pub const STACK: [(&str, &[&str], &[&str]); 6] = [
     ("Games & mods", &["Minecraft Forge", "Minecraft Fabric", "Unreal Engine", "RakNet"], &["Minecraft Forge"]),
 ];
 
+/// The icon of a stack item: a file in gen/img/stack, without .svg.
+pub fn stack_icon(item: &str) -> &'static str {
+    match item {
+        "Rust" => "rust",
+        "Go" => "go",
+        "Java" => "openjdk",
+        "TypeScript" => "typescript",
+        "PHP" => "php",
+        "Python" => "python",
+        "C++" => "cplusplus",
+        "C#" => "csharp",
+        "Lua" => "lua",
+        "Nix" | "NixOS" => "nixos",
+        "Kubernetes" => "kubernetes",
+        "Docker" => "docker",
+        "Proxmox" => "proxmox",
+        "Helm" => "helm",
+        "ArgoCD" => "argo",
+        "cert-manager" => "letsencrypt",
+        "Prometheus" => "prometheus",
+        "GitHub Actions" => "githubactions",
+        "MikroTik" => "mikrotik",
+        "Fortinet" => "fortinet",
+        "BIND" => "dns",
+        "Svelte/SvelteKit" => "svelte",
+        "NestJS" => "nestjs",
+        "React" => "react",
+        "GPUI" => "zedindustries",
+        "Arch Linux" => "archlinux",
+        "Hyprland" => "hyprland",
+        "Wayland" => "wayland",
+        "Neovim" => "neovim",
+        "Minecraft Forge" | "Minecraft Fabric" => "cube",
+        "Unreal Engine" => "unrealengine",
+        "RakNet" => "network",
+        other => panic!("no icon for stack item {other}"),
+    }
+}
+
 pub const UNX_ROLE: &str = "Founder & CEO since 2025";
 pub const UNX_URL: &str = "unxwares.com";
 pub const UNX_DIVISIONS: [(&str, &str); 2] = [
@@ -109,10 +148,10 @@ pub const OFF_DUTY: [(&str, &str); 2] = [("Workout", "5x per week"), ("Anime & m
 
 pub struct Contact {
     pub key: &'static str,
+    /// The name or @handle on that platform.
     pub value: &'static str,
-    pub sub: &'static str,
     pub url: &'static str,
-    /// Shown alone on the mobile card.
+    /// The platform name, above the value.
     pub label: &'static str,
 }
 
@@ -120,11 +159,10 @@ pub const CONTACT: [Contact; 2] = [
     Contact {
         key: "linkedin",
         value: "David Gheghea",
-        sub: "connect with me",
         url: "https://www.linkedin.com/in/david-gheghea-87bb393b1/",
         label: "LinkedIn",
     },
-    Contact { key: "discord", value: "Davidutz_", sub: "send me a DM", url: "https://discordapp.com/users/389440786355191818", label: "Discord" },
+    Contact { key: "discord", value: "@davidutz_", url: "https://discordapp.com/users/389440786355191818", label: "Discord" },
 ];
 
 pub const MAIL: &str = "david.gheghea@unxwares.com";

@@ -80,7 +80,7 @@
 
 <p align="center">
 <a href="https://www.linkedin.com/in/david-gheghea-87bb393b1/"><picture><source media="(min-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/contact-linkedin-dark.svg" /><source media="(min-width: 700px)" srcset="assets/contact-linkedin-light.svg" /><source media="(prefers-color-scheme: dark)" srcset="assets/contact-linkedin-m-dark.svg" /><img src="assets/contact-linkedin-m-light.svg" width="48%" alt="LinkedIn: David Gheghea" /></picture></a>
-<a href="https://discordapp.com/users/389440786355191818"><picture><source media="(min-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/contact-discord-dark.svg" /><source media="(min-width: 700px)" srcset="assets/contact-discord-light.svg" /><source media="(prefers-color-scheme: dark)" srcset="assets/contact-discord-m-dark.svg" /><img src="assets/contact-discord-m-light.svg" width="48%" alt="Discord: Davidutz_" /></picture></a>
+<a href="https://discordapp.com/users/389440786355191818"><picture><source media="(min-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/contact-discord-dark.svg" /><source media="(min-width: 700px)" srcset="assets/contact-discord-light.svg" /><source media="(prefers-color-scheme: dark)" srcset="assets/contact-discord-m-dark.svg" /><img src="assets/contact-discord-m-light.svg" width="48%" alt="Discord: @davidutz_" /></picture></a>
 </p>
 
 <p align="center">

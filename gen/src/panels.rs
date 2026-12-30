@@ -547,8 +547,10 @@ fn stack(ctx: &Ctx, t: &Theme, l: &Layout) -> String {
     // random but comes from a fixed seed, so every build gives the same SVG.
     let mut seed: u32 = 0x9e37_79b9;
     let mut last = 0.0f64;
+    let (icon_s, icon_gap) = (20.0, 9.0);
+    let chip_w = |label: &str| mono_w(label, chip_size) + pad * 2.0 + icon_s + icon_gap;
     let mut chip = |b: &mut String, x: f64, y: f64, label: &str, core: bool| {
-        let w = mono_w(label, chip_size) + pad * 2.0;
+        let w = chip_w(label);
         let (fill, stroke) = if core { (core_fill.as_str(), t.lanes[0]) } else { (t.card, t.border) };
         seed ^= seed << 13;
         seed ^= seed >> 17;
@@ -560,7 +562,8 @@ fn stack(ctx: &Ctx, t: &Theme, l: &Layout) -> String {
             b,
             r#"<rect x="{x:.1}" y="{y:.1}" width="{w:.1}" height="{chip_h}" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="2"/>"#
         );
-        T::new(x + pad, y + 26.0, chip_size, t.text).mono().put(b, label);
+        ctx.stack_icon(c::stack_icon(label)).put(b, x + pad - 2.0, y + (chip_h - icon_s) / 2.0, icon_s, t.text);
+        T::new(x + pad - 2.0 + icon_s + icon_gap, y + 26.0, chip_size, t.text).mono().put(b, label);
         b.push_str("</g>");
         w
     };
@@ -579,7 +582,7 @@ fn stack(ctx: &Ctx, t: &Theme, l: &Layout) -> String {
         }
         let mut x = chips_x0;
         for item in items.iter() {
-            let w = mono_w(item, chip_size) + pad * 2.0;
+            let w = chip_w(item);
             if x + w > chips_x1 {
                 x = chips_x0;
                 y += chip_h + gap;
@@ -813,31 +816,24 @@ pub fn contact_card(ctx: &Ctx, t: &Theme, mobile: bool, which: usize) -> String 
         contact_tile(&mut b, ctx, ct.key, 140.0, 40.0, 120.0);
         b.push_str("</g>");
         anim(&mut b, "up", 0.4 + base);
-        T::new(200.0, 220.0, 42.0, t.text).w(700).anchor("middle").put(&mut b, ct.label);
+        T::new(200.0, 206.0, 27.0, t.accent_ink).w(700).anchor("middle").put(&mut b, ct.label);
+        T::new(200.0, 250.0, 36.0, t.text).w(700).anchor("middle").put(&mut b, ct.value);
         b.push_str("</g>");
-        h = 260.0;
+        h = 286.0;
     } else {
         l = Layout { mobile, w: 600.0, pad: 32.0 };
         anim(&mut b, "pop", 0.15 + base);
         contact_tile(&mut b, ctx, ct.key, 36.0, 36.0, 104.0);
         b.push_str("</g>");
-        for (i, (y, size, col, w, s)) in [
-            (74.0, 18.0, t.accent_ink, 400, ct.key),
-            (116.0, 34.0, t.text, 700, ct.value),
-            (148.0, 20.0, t.sub, 400, ct.sub),
-        ]
-        .into_iter()
-        .enumerate()
-        {
+        for (i, (y, size, col, s)) in [(82.0, 22.0, t.accent_ink, ct.label), (126.0, 36.0, t.text, ct.value)].into_iter().enumerate() {
             anim(&mut b, "lt", 0.35 + base + i as f64 * 0.1);
-            let txt = T::new(168.0, y, size, col).w(w);
-            if i == 0 { txt.mono().put(&mut b, s) } else { txt.put(&mut b, s) }
+            T::new(168.0, y, size, col).w(700).put(&mut b, s);
             b.push_str("</g>");
         }
         open_arrow(&mut b, 562.0, 38.0, t.sub);
         h = 176.0;
     }
-    let title = format!("{}: {} ({}). Opens {}", ct.label, ct.value, ct.sub, ct.url);
+    let title = format!("{}: {}. Opens {}", ct.label, ct.value, ct.url);
     doc(ctx, t, &l, h, &title, "", &b)
 }
 
