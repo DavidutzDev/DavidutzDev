@@ -1,0 +1,8 @@
+[package]
+name = "profile-gen"
+version = "0.1.0"
+edition = "2021"
+description = "Generates the animated SVG panels of the DavidutzDev GitHub profile"
+publish = false
+
+[dependencies]
