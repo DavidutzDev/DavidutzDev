@@ -199,7 +199,7 @@ impl Ctx {
             fonts_css,
             avatar: img("avatar.png", "image/png"),
             abordage: img("abordage.svg", "image/svg+xml"),
-            unx_logotype: img("unxwares-logotype.png", "image/png"),
+            unx_logotype: img("unxwares-logo.svg", "image/svg+xml"),
             linkedin: icon(&dir.join("img/linkedin.svg")),
             discord: icon(&dir.join("img/discord.svg")),
             calendar: calendar(&dir.join("data/calendar.txt")),

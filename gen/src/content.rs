@@ -69,6 +69,8 @@ pub const JOURNEY: [Commit; 12] = [
 pub const MOCHI_TAGS: &str = "Rust · GPUI · Wayland · v0.5.0";
 pub const MOCHI_DESC: &str = "A Wayland desktop shell built around one island at the top of the screen. A Rust daemon runs the logic and GPUI draws it. Runs on Hyprland, niri and Sway.";
 pub const ABORDAGE_TAGS: &str = "Rust · Proton";
+pub const FASTWARDEN_TAGS: &str = "Rust · GPUI · Wayland · v0.1.0 alpha";
+pub const FASTWARDEN_DESC: &str = "A native Bitwarden client for the Linux desktop. One Rust process holds the vault, serves your SSH keys to ssh and git, and unlocks the browser extension. Locked in the background, it uses 43 MB of memory.";
 pub const ABORDAGE_DESC: &str = "A launcher for Windows games on Linux. Bring your games, it installs them and runs them with Proton.";
 
 /// (group, items, main stack). The main stack gets the accent chip.

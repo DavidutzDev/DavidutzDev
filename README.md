@@ -33,7 +33,7 @@
   <source media="(min-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/projects-dark.svg" />
   <source media="(min-width: 700px)" srcset="assets/projects-light.svg" />
   <source media="(prefers-color-scheme: dark)" srcset="assets/projects-m-dark.svg" />
-  <img src="assets/projects-m-light.svg" width="100%" alt="Projects. Mochi: A Wayland desktop shell built around one island at the top of the screen. A Rust daemon runs the logic and GPUI draws it. Runs on Hyprland, niri and Sway. Abordage: A launcher for Windows games on Linux. Bring your games, it installs them and runs them with Proton." />
+  <img src="assets/projects-m-light.svg" width="100%" alt="Projects. Mochi: A Wayland desktop shell built around one island at the top of the screen. A Rust daemon runs the logic and GPUI draws it. Runs on Hyprland, niri and Sway. Abordage: A launcher for Windows games on Linux. Bring your games, it installs them and runs them with Proton. Fastwarden: A native Bitwarden client for the Linux desktop. One Rust process holds the vault, serves your SSH keys to ssh and git, and unlocks the browser extension. Locked in the background, it uses 43 MB of memory." />
 </picture>
 </a>
 </p>
@@ -94,4 +94,4 @@
 </a>
 </p>
 
-<p align="center"><a href="https://unxwares.com"><b>UnxWares</b></a> · <a href="https://www.linkedin.com/in/david-gheghea-87bb393b1/">LinkedIn</a> · <a href="https://discordapp.com/users/389440786355191818">Discord</a> · <a href="mailto:david.gheghea@unxwares.com">Email</a> · <a href="https://github.com/DavidutzDev/mochi">Mochi</a> · <a href="https://github.com/DavidutzDev/abordage">Abordage</a></p>
+<p align="center"><a href="https://unxwares.com"><b>UnxWares</b></a> · <a href="https://www.linkedin.com/in/david-gheghea-87bb393b1/">LinkedIn</a> · <a href="https://discordapp.com/users/389440786355191818">Discord</a> · <a href="mailto:david.gheghea@unxwares.com">Email</a> · <a href="https://github.com/DavidutzDev/mochi">Mochi</a> · <a href="https://github.com/DavidutzDev/abordage">Abordage</a> · <a href="https://github.com/DavidutzDev/fastwarden">Fastwarden</a></p>

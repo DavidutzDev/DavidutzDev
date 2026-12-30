@@ -398,6 +398,53 @@ fn mochi_scene(b: &mut String, t: &Theme, x: f64, y: f64, w: f64, h: f64) {
     b.push_str("</g>");
 }
 
+// The Fastwarden shield, from its own logo: the outline draws itself, then it
+// fills in. Masked logins slide in on its left, and an SSH request on its right.
+const SHIELD: &str = "M64 25L96 35V64C96 84 83 96 64 104C45 96 32 84 32 64V63H44V53H32V48H48V38H32V35ZM61.5 64.5A11 11 0 1 1 72.5 64.5L77 83H57Z";
+
+fn fastwarden_scene(b: &mut String, t: &Theme, x: f64, y: f64, w: f64, h: f64, mobile: bool) {
+    let cx = x + w / 2.0;
+    let mauve = t.lanes[3];
+    let _ = write!(
+        b,
+        r#"<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{}"/><g class="float" style="animation-delay:2s"><g transform="translate({:.1} {:.1}) scale(1.15) translate(11.5 0) skewX(-12)"><path d="{SHIELD}" pathLength="1" fill="{mauve}" fill-rule="evenodd" stroke="{mauve}" stroke-width="4" stroke-linejoin="round" stroke-dasharray="1" style="animation:draw 1.1s cubic-bezier(.65,0,.35,1) .6s both,fill .5s ease-out 1.5s both"/></g></g>"#,
+        t.card2,
+        cx - 64.0 * 1.15,
+        y + h / 2.0 - 64.0 * 1.15,
+    );
+    if mobile {
+        return;
+    }
+    // Three logins on the left, their passwords masked.
+    let lx = cx - 370.0;
+    for (i, (site, dots)) in [("github.com", 10), ("unxwares.com", 12), ("proxmox.lan", 9)].iter().enumerate() {
+        let ry = y + 26.0 + i as f64 * 36.0;
+        anim(b, "lt", 1.0 + i as f64 * 0.15);
+        let _ = write!(
+            b,
+            r#"<rect x="{lx:.1}" y="{ry:.1}" width="250" height="28" rx="8" fill="{}" stroke="{}"/><circle cx="{:.1}" cy="{:.1}" r="5" fill="{}"/>"#,
+            t.bg,
+            t.border,
+            lx + 16.0,
+            ry + 14.0,
+            t.lanes[i]
+        );
+        T::new(lx + 30.0, ry + 19.0, 13.0, t.text).mono().put(b, site);
+        T::new(lx + 150.0, ry + 19.0, 13.0, t.sub).mono().put(b, &"•".repeat(*dots));
+        b.push_str("</g>");
+    }
+    // The question Fastwarden asks before an SSH key is used.
+    let sx = cx + 120.0;
+    anim(b, "rt", 1.6);
+    let _ = write!(b, r#"<rect x="{sx:.1}" y="{:.1}" width="250" height="100" rx="10" fill="{}" stroke="{}"/>"#, y + 28.0, t.bg, t.border);
+    T::new(sx + 16.0, y + 54.0, 13.0, t.sub).mono().put(b, "ssh wants a key");
+    T::new(sx + 16.0, y + 76.0, 14.0, t.text).mono().put(b, "git@github.com");
+    let _ = write!(b, r#"<rect x="{:.1}" y="{:.1}" width="70" height="24" rx="7" fill="{mauve}"/>"#, sx + 164.0, y + 94.0);
+    let ink = if contrast(t.island, mauve) > contrast(t.bg, mauve) { t.island } else { t.bg };
+    T::new(sx + 177.0, y + 111.0, 13.0, ink).mono().w(600).put(b, "allow");
+    b.push_str("</g>");
+}
+
 fn projects(ctx: &Ctx, t: &Theme, l: &Layout) -> String {
     let mut b = String::new();
     let cx = l.w / 2.0;
@@ -416,6 +463,7 @@ fn projects(ctx: &Ctx, t: &Theme, l: &Layout) -> String {
             vec![
                 Card { x: l.pad, w, title: "Mochi", tags: c::MOCHI_TAGS, lines: wrap(c::MOCHI_DESC, w - 56.0, 22.0, 400) },
                 Card { x: l.pad, w, title: "Abordage", tags: c::ABORDAGE_TAGS, lines: wrap(c::ABORDAGE_DESC, w - 56.0, 22.0, 400) },
+                Card { x: l.pad, w, title: "Fastwarden", tags: c::FASTWARDEN_TAGS, lines: wrap(c::FASTWARDEN_DESC, w - 56.0, 22.0, 400) },
             ],
             true,
         )
@@ -424,17 +472,21 @@ fn projects(ctx: &Ctx, t: &Theme, l: &Layout) -> String {
             vec![
                 Card { x: 56.0, w: 700.0, title: "Mochi", tags: c::MOCHI_TAGS, lines: wrap(c::MOCHI_DESC, 644.0, 21.0, 400) },
                 Card { x: 780.0, w: 364.0, title: "Abordage", tags: c::ABORDAGE_TAGS, lines: wrap(c::ABORDAGE_DESC, 308.0, 21.0, 400) },
+                Card { x: 56.0, w: 1088.0, title: "Fastwarden", tags: c::FASTWARDEN_TAGS, lines: wrap(c::FASTWARDEN_DESC, 1032.0, 21.0, 400) },
             ],
             false,
         )
     };
     let size = if l.mobile { 22.0 } else { 21.0 };
     let card_h = |card: &Card| 292.0 + (card.lines.len() as f64 - 1.0) * 30.0 + 36.0;
-    let same_h = cards.iter().map(card_h).fold(0.0, f64::max);
+    // On desktop Mochi and Abordage share the first row at the same height,
+    // and Fastwarden takes the full width of the second row.
+    let same_h = cards[..2].iter().map(card_h).fold(0.0, f64::max);
     let mut y = 100.0;
     for (i, card) in cards.iter().enumerate() {
-        let ch = if stacked { card_h(card) } else { same_h };
-        let cy = if stacked { y } else { 100.0 };
+        let own_row = stacked || i == 2;
+        let ch = if own_row { card_h(card) } else { same_h };
+        let cy = if own_row { y } else { 100.0 };
         let _ = write!(
             b,
             r#"<g class="up" style="animation-delay:{}s"><rect x="{}" y="{cy}" width="{}" height="{ch}" rx="22" fill="{}" stroke="{}" stroke-width="2"/>"#,
@@ -447,6 +499,8 @@ fn projects(ctx: &Ctx, t: &Theme, l: &Layout) -> String {
         let (vx, vy, vw) = (card.x + 22.0, cy + 22.0, card.w - 44.0);
         if i == 0 {
             mochi_scene(&mut b, t, vx, vy, vw, 156.0);
+        } else if i == 2 {
+            fastwarden_scene(&mut b, t, vx, vy, vw, 156.0, l.mobile);
         } else {
             let _ = write!(
                 b,
@@ -464,11 +518,20 @@ fn projects(ctx: &Ctx, t: &Theme, l: &Layout) -> String {
             T::new(tx, cy + 294.0 + j as f64 * 30.0, size, t.text).put(&mut b, line);
         }
         b.push_str("</g>");
-        y += ch + 24.0;
+        if own_row {
+            y += ch + 24.0;
+        } else if i == 1 {
+            y = 100.0 + same_h + 24.0;
+        }
     }
-    let h = if stacked { y + 16.0 } else { 100.0 + same_h + 44.0 };
-    let title = format!("Projects. Mochi: {} Abordage: {}", c::MOCHI_DESC, c::ABORDAGE_DESC);
-    let css = ".eq{transform-box:fill-box;transform-origin:center;animation:eq .9s ease-in-out infinite alternate}@keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}";
+    let h = y + 20.0;
+    let title = format!(
+        "Projects. Mochi: {} Abordage: {} Fastwarden: {}",
+        c::MOCHI_DESC,
+        c::ABORDAGE_DESC,
+        c::FASTWARDEN_DESC
+    );
+    let css = ".eq{transform-box:fill-box;transform-origin:center;animation:eq .9s ease-in-out infinite alternate}@keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}@keyframes fill{from{fill-opacity:0}}";
     doc(ctx, t, l, h, &title, css, &b)
 }
 
@@ -556,8 +619,8 @@ fn unxwares(ctx: &Ctx, t: &Theme, l: &Layout) -> String {
     let line = r#"stroke-opacity=".22" stroke-width="2" class="draw" pathLength="1" style="animation-delay:.5s;animation-duration:.9s""#;
     if l.mobile {
         let x = l.pad;
-        logotype(&mut b, ctx, x, 100.0, 300.0);
-        wipe(&mut b, x - 4.0, 96.0, 312.0, 64.0, BRAND_BG, 0.25, 1.0);
+        logotype(&mut b, ctx, x, 100.0, 320.0);
+        wipe(&mut b, x - 4.0, 96.0, 332.0, 66.0, BRAND_BG, 0.25, 1.0);
         anim(&mut b, "up", 0.6);
         T::new(x, 192.0, 23.0, BRAND_SUB).put(&mut b, c::UNX_ROLE);
         T::new(x, 234.0, 20.0, BRAND_LINK).mono().put(&mut b, c::UNX_URL);
@@ -572,8 +635,8 @@ fn unxwares(ctx: &Ctx, t: &Theme, l: &Layout) -> String {
         }
         h = 500.0;
     } else {
-        logotype(&mut b, ctx, 72.0, 104.0, 370.0);
-        wipe(&mut b, 68.0, 98.0, 382.0, 78.0, BRAND_BG, 0.25, 1.0);
+        logotype(&mut b, ctx, 72.0, 102.0, 420.0);
+        wipe(&mut b, 68.0, 96.0, 432.0, 88.0, BRAND_BG, 0.25, 1.0);
         anim(&mut b, "up", 0.6);
         T::new(72.0, 210.0, 24.0, BRAND_SUB).put(&mut b, c::UNX_ROLE);
         T::new(72.0, 264.0, 20.0, BRAND_LINK).mono().put(&mut b, c::UNX_URL);
@@ -697,12 +760,14 @@ fn jolly_roger(b: &mut String, cx: f64, cy: f64, col: &str, hole: &str) {
     );
 }
 
-/// The official UnxWares logotype, recoloured white to sit on the brand blue.
+/// The official UnxWares logo, mark and name, in its white version for dark backgrounds,
+/// from the brand guidelines (capital W since 2026-11-02). The copy in gen/img
+/// has its viewBox cropped to the drawing, without the 15-unit margin.
 fn logotype(b: &mut String, ctx: &Ctx, x: f64, y: f64, w: f64) {
-    let h = w * 130.0 / 720.0;
+    let h = w * 125.5287 / 713.3960;
     let _ = write!(
         b,
-        r#"<filter id="white"><feFlood flood-color="{BRAND_TEXT}"/><feComposite in2="SourceAlpha" operator="in"/></filter><image href="{}" x="{x}" y="{y}" width="{w}" height="{h:.1}" filter="url(#white)"><title>UnxWares</title></image>"#,
+        r#"<image href="{}" x="{x}" y="{y}" width="{w}" height="{h:.1}"><title>UnxWares</title></image>"#,
         ctx.unx_logotype
     );
 }

@@ -92,7 +92,7 @@ fn readme(alts: &std::collections::HashMap<&str, String>) -> String {
         n = content::MAIL_NOTE
     ));
     out.push_str(
-        "<p align=\"center\"><a href=\"https://unxwares.com\"><b>UnxWares</b></a> · <a href=\"https://www.linkedin.com/in/david-gheghea-87bb393b1/\">LinkedIn</a> · <a href=\"https://discordapp.com/users/389440786355191818\">Discord</a> · <a href=\"mailto:david.gheghea@unxwares.com\">Email</a> · <a href=\"https://github.com/DavidutzDev/mochi\">Mochi</a> · <a href=\"https://github.com/DavidutzDev/abordage\">Abordage</a></p>\n",
+        "<p align=\"center\"><a href=\"https://unxwares.com\"><b>UnxWares</b></a> · <a href=\"https://www.linkedin.com/in/david-gheghea-87bb393b1/\">LinkedIn</a> · <a href=\"https://discordapp.com/users/389440786355191818\">Discord</a> · <a href=\"mailto:david.gheghea@unxwares.com\">Email</a> · <a href=\"https://github.com/DavidutzDev/mochi\">Mochi</a> · <a href=\"https://github.com/DavidutzDev/abordage\">Abordage</a> · <a href=\"https://github.com/DavidutzDev/fastwarden\">Fastwarden</a></p>\n",
     );
     out
 }
